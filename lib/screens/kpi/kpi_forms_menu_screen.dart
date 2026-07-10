@@ -248,7 +248,7 @@ class _KpiFormsMenuScreenState extends State<KpiFormsMenuScreen> {
       body: ColoredBox(
         color: KpiColors.background,
         child: ListView.builder(
-          padding: const EdgeInsets.fromLTRB(12, 8, 12, 16),
+          padding: EdgeInsets.fromLTRB(_isPr ? 8 : 12, 8, _isPr ? 8 : 12, 16),
           itemCount: _groups.length,
           itemBuilder: (context, index) {
             return Padding(
@@ -315,6 +315,64 @@ class _GroupCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (isPerformanceReview) {
+      return DecoratedBox(
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(16),
+          boxShadow: const [
+            BoxShadow(
+              color: Color(0x24000000),
+              blurRadius: 2.5,
+              offset: Offset(0, 1),
+            ),
+            BoxShadow(
+              color: Color(0x24000000),
+              blurRadius: 1,
+              offset: Offset(0, 2),
+            ),
+          ],
+        ),
+        child: Padding(
+          padding: const EdgeInsets.all(8),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              _MenuRow(
+                title: group.name,
+                titleStyle: AppTypography.titleMedium.copyWith(
+                  color: KpiColors.onSurface,
+                ),
+                expanded: group.expanded,
+                onTap: onToggleGroup,
+                isPerformanceReview: true,
+                score: group.score,
+                weight: group.weight,
+                progress: group.progress,
+                completed: group.completed,
+                scoreBadgeStyle: _ScoreBadgeStyle.dark,
+              ),
+              if (group.expanded)
+                for (var i = 0; i < group.sections.length; i++) ...[
+                  const SizedBox(height: 8),
+                  _SectionBlock(
+                    section: group.sections[i],
+                    isPerformanceReview: true,
+                    onToggle: () => onToggleSection(i),
+                  ),
+                ],
+              const SizedBox(height: 8),
+              KpiSquareActionButton(
+                color: KpiColors.primary,
+                icon: Icons.arrow_forward,
+                onTap: onOpenGroup,
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+
     return DecoratedBox(
       decoration: BoxDecoration(
         color: Colors.white,
@@ -407,6 +465,57 @@ class _SectionBlock extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (isPerformanceReview) {
+      return Container(
+        width: double.infinity,
+        decoration: BoxDecoration(
+          color: KpiColors.headerBg,
+          borderRadius: BorderRadius.circular(8),
+        ),
+        padding: const EdgeInsets.symmetric(vertical: 4),
+        child: Column(
+          children: [
+            _MenuRow(
+              title: section.name,
+              titleStyle: AppTypography.titleMedium.copyWith(
+                color: KpiColors.onSurface,
+                height: 1.2,
+              ),
+              expanded: section.expanded,
+              onTap: onToggle,
+              isPerformanceReview: true,
+              score: section.score,
+              weight: section.weight,
+              progress: section.progress,
+              completed: section.completed,
+              scoreBadgeStyle: _ScoreBadgeStyle.light,
+            ),
+            if (section.expanded)
+              for (final item in section.items) ...[
+                const Divider(height: 1, color: Color(0x1F000000)),
+                _MenuRow(
+                  title: item.title,
+                  titleStyle: AppTypography.bodyLarge.copyWith(
+                    color: KpiColors.onSurfaceVariant,
+                    height: 24 / 16,
+                  ),
+                  expanded: false,
+                  showChevron: false,
+                  onTap: null,
+                  isPerformanceReview: true,
+                  score: item.score,
+                  weight: item.weight,
+                  badgeCount: item.badgeCount,
+                  badgeColor: item.badgeColor,
+                  completed: item.completed,
+                  scoreBadgeStyle: _ScoreBadgeStyle.outline,
+                ),
+              ],
+          ],
+        ),
+      );
+    }
+
     return Column(
       children: [
         _MenuRow(
@@ -465,6 +574,7 @@ class _MenuRow extends StatelessWidget {
     this.completed = false,
     this.badgeCount,
     this.badgeColor,
+    this.scoreBadgeStyle = _ScoreBadgeStyle.dark,
   });
 
   final String title;
@@ -480,9 +590,86 @@ class _MenuRow extends StatelessWidget {
   final bool completed;
   final int? badgeCount;
   final Color? badgeColor;
+  final _ScoreBadgeStyle scoreBadgeStyle;
 
   @override
   Widget build(BuildContext context) {
+    if (isPerformanceReview) {
+      final row = Padding(
+        padding: EdgeInsets.only(
+          left: showChevron ? 8 : 36,
+          right: 8,
+          top: 6,
+          bottom: 6,
+        ),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            if (showChevron) ...[
+              Icon(
+                expanded
+                    ? Icons.keyboard_arrow_down
+                    : Icons.keyboard_arrow_right,
+                size: 20,
+                color: KpiColors.onSurfaceVariant,
+              ),
+              const SizedBox(width: 8),
+            ],
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Text(
+                    title,
+                    style: titleStyle,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  if (score != null && weight != null) ...[
+                    const SizedBox(height: 2),
+                    Row(
+                      children: [
+                        _ScoreWeightBadge(
+                          score: score!,
+                          weight: weight!,
+                          style: scoreBadgeStyle,
+                        ),
+                        if (badgeCount != null) ...[
+                          const SizedBox(width: 8),
+                          _CountBadge(count: badgeCount!, color: badgeColor!),
+                        ],
+                      ],
+                    ),
+                  ],
+                ],
+              ),
+            ),
+            if (progress != null)
+              SizedBox(
+                width: 24,
+                height: 24,
+                child: CircularProgressIndicator(
+                  value: progress,
+                  strokeWidth: 3,
+                  color: KpiColors.primary,
+                  backgroundColor: const Color(0x1F000000),
+                ),
+              )
+            else if (completed)
+              const Icon(
+                Icons.check_circle,
+                size: 20,
+                color: Color(0xFF12B282),
+              ),
+          ],
+        ),
+      );
+
+      if (onTap == null) return row;
+      return InkWell(onTap: onTap, child: row);
+    }
+
     final row = Padding(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
       child: Row(
@@ -544,20 +731,40 @@ class _MenuRow extends StatelessWidget {
   }
 }
 
+enum _ScoreBadgeStyle { dark, light, outline }
+
 class _ScoreWeightBadge extends StatelessWidget {
-  const _ScoreWeightBadge({required this.score, required this.weight});
+  const _ScoreWeightBadge({
+    required this.score,
+    required this.weight,
+    this.style = _ScoreBadgeStyle.dark,
+  });
 
   final String score;
   final String weight;
+  final _ScoreBadgeStyle style;
 
   @override
   Widget build(BuildContext context) {
+    final isDark = style == _ScoreBadgeStyle.dark;
+    final isOutline = style == _ScoreBadgeStyle.outline;
+    final bg = switch (style) {
+      _ScoreBadgeStyle.dark => KpiColors.onSurfaceVariant,
+      _ScoreBadgeStyle.light => KpiColors.background,
+      _ScoreBadgeStyle.outline => Colors.transparent,
+    };
+    final fg = isDark ? KpiColors.headerBg : KpiColors.onSurface;
+    final border = isOutline
+        ? Border.all(color: const Color(0x1F000000))
+        : null;
+
     return Container(
       height: 20,
       padding: const EdgeInsets.symmetric(horizontal: 6),
       decoration: BoxDecoration(
-        color: KpiColors.onSurfaceVariant,
+        color: bg,
         borderRadius: BorderRadius.circular(8),
+        border: border,
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -568,14 +775,14 @@ class _ScoreWeightBadge extends StatelessWidget {
               fontSize: 11,
               fontWeight: FontWeight.w500,
               height: 16 / 11,
-              color: KpiColors.headerBg,
+              color: fg,
             ),
           ),
           Container(
             width: 1,
             height: 8,
             margin: const EdgeInsets.symmetric(horizontal: 4),
-            color: KpiColors.headerBg.withValues(alpha: 0.7),
+            color: fg.withValues(alpha: 0.7),
           ),
           Text(
             weight,
@@ -583,7 +790,7 @@ class _ScoreWeightBadge extends StatelessWidget {
               fontSize: 11,
               fontWeight: FontWeight.w500,
               height: 16 / 11,
-              color: KpiColors.headerBg,
+              color: fg,
             ),
           ),
         ],

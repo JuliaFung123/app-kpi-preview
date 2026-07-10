@@ -1,5 +1,4 @@
 import 'package:app_remake/screens/kpi/kpi_flow_screens.dart';
-import 'package:app_remake/screens/kpi/kpi_forms_menu_screen.dart';
 import 'package:app_remake/screens/kpi/kpi_routes.dart';
 import 'package:app_remake/screens/kpi/kpi_shared_widgets.dart';
 import 'package:app_remake/screens/kpi/kpi_task_stage_screen.dart';
@@ -150,21 +149,23 @@ class _KpiDashboardScreenState extends State<KpiDashboardScreen>
 
   void _openTaskDetail(_KpiTaskCardData card, int index) {
     // App Preview enters at Dashboard only. From here:
-    // Card 1 → form composition-obj; Card 2 → form composition pr;
+    // Card 1 → stage info-obj; Card 2 → stage info pr;
     // Card 3 → stage info test.
     if (index == 0) {
-      KpiFormsMenuScreen.open(
+      KpiTaskStageScreen.open(
         context,
-        stageName: card.title,
+        title: card.title,
+        stageType: card.stageType,
         flow: KpiStageFlow.objectiveSetting,
       );
       return;
     }
 
     if (index == 1) {
-      KpiFormsMenuScreen.open(
+      KpiTaskStageScreen.open(
         context,
-        stageName: card.title,
+        title: card.title,
+        stageType: card.stageType,
         flow: KpiStageFlow.performanceReview,
       );
       return;
