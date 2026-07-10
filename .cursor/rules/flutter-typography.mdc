@@ -1,0 +1,13 @@
+---
+description: Use project typography tokens for Flutter layouts
+globs: lib/**/*.dart
+alwaysApply: false
+---
+
+# Flutter Typography
+
+- When drawing app layouts, use the typography tokens in `lib/theme/app_typography.dart` (shown on `TypographyScreen`) as the source of truth.
+- Do not rely on Flutter default `TextTheme` weights when the Typography page defines a modified token.
+- The `Flutter/Title*` styles are intentionally bold/heavier than Material defaults. Preserve that difference in new page layouts.
+- If a shared/common component already defines its own typography internally, use that component as-is instead of overriding its text style from the page.
+- If a new reusable component needs text styling, expose or apply the closest `Flutter/...` typography token rather than hardcoding ad hoc font values.
